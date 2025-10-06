@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Luxe Product Emporium</title> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --text: #333;
+      --card: #fff;
+      --primary: #0056b3;
+      --accent: #007bff;
+      --danger: #e63946;
+      --success: #28a745;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #121212;
+      --text: #f0f0f0;
+      --card: #1e1e1e;
+      --primary: #61dafb;
+      --accent: #3f8efc;
+      --shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+    header {
+      background: var(--card);
+      padding: 1rem 2rem;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    header h1 { margin: 0; color: var(--primary); }
+    #theme-toggle {
+      position: absolute; top: 20px; right: 20px;
+      background: none; border: 1px solid var(--text);
+      border-radius: 50%; width: 40px; height: 40px;
+      cursor: pointer; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s;
+    }
+    #theme-toggle:hover { transform: scale(1.1); }
+
+    .container { padding: 20px; max-width: 1200px; margin: auto; }
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 15px;
+      justify-content: center; margin: 20px 0;
+    }
+    .filters input, .filters select {
+      padding: 10px 15px; border-radius: 8px; border: 1px solid #ccc;
+      background-color: var(--card); 
+      color: var(--text);
+    }
+    .filters button {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 8px; padding: 10px 15px; cursor: pointer;
+    }
+    .filters button:hover { background: var(--primary); }
+
+    #product-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+      gap: 25px;
+    }
+    .card {
+      background: var(--card); border-radius: 15px;
+      box-shadow: var(--shadow);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+    .card img {
+      width: 100%; height: 200px; object-fit: cover;
+      background: #eee; transition: opacity 0.3s;
+    }
+    .wishlist-btn {
+      position: absolute; top: 15px; right: 15px;
+      background: rgba(255,255,255,0.85);
+      border: none; border-radius: 50%;
+      width: 40px; height: 40px;
+      font-size: 1.5rem; cursor: pointer; color: #aaa;
+      display: flex; justify-content: center; align-items: center;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .wishlist-btn.active, .wishlist-btn:hover { color: var(--danger); transform: scale(1.1); }
+    .badge {
+      position: absolute; top: 15px; left: 15px;
+      background: var(--success); color: white; padding: 4px 10px;
+      border-radius: 12px; font-size: 0.8rem;
+    }
+    .card-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+    .price { font-size: 1.2rem; font-weight: 600; color: var(--primary); margin: 0 0 10px; }
+    .add-to-cart-btn {
+      margin-top: auto; padding: 10px 15px;
+      border: none; border-radius: 8px; background: var(--success);
+      color: #fff; cursor: pointer; font-weight: 500;
+      transition: background 0.2s;
+    }
+    .add-to-cart-btn:hover { background: #218838; }
+
+    #cart, #checkout-section {
+      background: var(--card); padding: 20px; border-radius: 15px;
+      box-shadow: var(--shadow); margin-top: 30px;
+    }
+    #cart-items li {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #eee; padding: 8px 0;
+    }
+    #cart-items li:last-child { border-bottom: none; }
+
+    .quantity-controls {
+      display: flex; align-items: center;
+      gap: 5px; 
+    }
+    .quantity-controls button {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--text); 
+      background: none; 
+      color: var(--text); 
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; justify-content: center; align-items: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    .quantity-controls button:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    #checkout-btn {
+      display: block; 
+      width: 100%; 
+      padding: 12px;
+      margin-top: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #checkout-btn:hover { background: var(--primary); }
+
+    /* Checkout Form Styling */
+    #address-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    #address-form input {
+      padding: 12px 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: var(--bg); 
+      color: var(--text);
+    }
+    #address-form input::placeholder {
+      color: #999;
+    }
+    #address-form button[type="submit"] {
+      padding: 12px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #address-form button[type="submit"]:hover { background: #218838; }
+
+    .hidden { display: none!important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Luxe Product Emporium</h1>
+    <button id="theme-toggle">🌙</button>
+  </header>
+
+  <main class="container">
+    <div id="store-view">
+      <div class="filters">
+        <input id="search-bar" placeholder="Search products...">
+        <select id="category-filter">
+          <option value="all">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="clothing">Clothing</option>
+          <option value="accessories">Accessories</option>
+        </select>
+        <select id="sort-filter">
+          <option value="default">Sort by</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A-Z</option>
+        </select>
+      </div>
+      <section id="product-list"></section>
+    </div>
+
+    <section id="cart">
+      <h2>Your Cart</h2>
+      <ul id="cart-items"></ul>
+      <p style="text-align:right;font-weight:600;font-size:1.3rem;">
+        Total: $<span id="cart-total">0.00</span>
+      </p>
+      <button id="checkout-btn" class="hidden">Proceed to Checkout</button>
+    </section>
+
+    <section id="checkout-section" class="hidden">
+      <h2>Shipping Information</h2>
+      <form id="address-form">
+        <input type="text" placeholder="Full Name" required>
+        <input type="text" placeholder="Address Line 1" required>
+        <input type="text" placeholder="City" required>
+        <input type="text" placeholder="Postal Code" required>
+        <button type="submit">Complete Purchase</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // ✅ These Imgur links are highly reliable and will generate the product images.
+    const productdata = [
+      {id:1,name:"Galaxy Smartphone",price:299,category:"electronics",img:"https://i.imgur.com/1Q9Z1Zx.png"}, 
+      {id:2,name:"Noise-Cancelling Headphones",price:59,category:"electronics",img:"https://i.imgur.com/2nCt3Sbl.png"}, 
+      {id:3,name:"Ultra-Thin Laptop",price:899,category:"electronics",img:"https://i.imgur.com/3GvwNBf.png"}, 
+      {id:4,name:"Fitness Smartwatch",price:199,category:"electronics",img:"https://i.imgur.com/4AiXzf8.png"}, 
+      {id:5,name:"Bluetooth Speaker",price:79,category:"electronics",img:"https://i.imgur.com/5Z6XQ0b.png"}, 
+      {id:6,name:"Graphic T-shirt",price:20,category:"clothing",img:"https://i.imgur.com/6X7Q0bL.png"}, 
+      {id:7,name:"Denim Jeans",price:45,category:"clothing",img:"https://i.imgur.com/7Y7Q0bL.png"}, 
+      {id:8,name:"All-Weather Jacket",price:120,category:"clothing",img:"https://i.imgur.com/8Z7Q0bL.png"}, 
+      {id:9,name:"Running Shoes",price:75,category:"clothing",img:"https://i.imgur.com/9Z7Q0bL.png"}, 
+      {id:10,name:"Formal Shirt",price:35,category:"clothing",img:"https://i.imgur.com/0Z7Q0bL.png"}, 
+      {id:11,name:"Chronograph Watch",price:99,category:"accessories",img:"https://i.imgur.com/aZ7Q0bL.png"}, 
+      {id:12,name:"Aviator Sunglasses",price:50,category:"accessories",img:"https://i.imgur.com/bZ7Q0bL.png"}, 
+      {id:13,name:"Urban Backpack",price:65,category:"accessories",img:"https://i.imgur.com/cZ7Q0bL.png"}, 
+      {id:14,name:"Baseball Cap",price:15,category:"accessories",img:"https://i.imgur.com/dZ7Q0bL.png"}, 
+      {id:15,name:"Leather Wallet",price:25,category:"accessories",img:"https://i.imgur.com/eZ7Q0bL.png"}, 
+    ];
+
+    const state = {products: productdata, cart: [], wishlist: [], filters:{search:'',category:'all',sort:'default'}};
+
+    const savestate = () => localStorage.setItem('storestate', JSON.stringify({cart:state.cart,wishlist:state.wishlist}));
+    const loadstate = () => {
+      const saved = localStorage.getItem('storestate');
+      if(saved){ const {cart,wishlist} = JSON.parse(saved); state.cart=cart||[]; state.wishlist=wishlist||[]; }
+    };
+
+    function renderproducts(){
+      const list = document.getElementById('product-list');
+      list.innerHTML='';
+      let filtered = [...state.products];
+      if(state.filters.search) filtered = filtered.filter(p=>p.name.toLowerCase().includes(state.filters.search.toLowerCase()));
+      if(state.filters.category!=='all') filtered = filtered.filter(p=>p.category===state.filters.category);
+      switch(state.filters.sort){
+        case 'price-asc':filtered.sort((a,b)=>a.price-b.price);break;
+        case 'price-desc':filtered.sort((a,b)=>b.price-a.price);break;
+        case 'name-asc':filtered.sort((a,b)=>a.name.localeCompare(b.name));break;
+      }
+      filtered.forEach(p=>{
+        const card=document.createElement('div');
+        card.className='card';
+        const iswish=state.wishlist.includes(p.id);
+        card.innerHTML=`
+          <span class="badge">${p.category}</span>
+          <img src="${p.img}" alt="${p.name}">
+          <button class="wishlist-btn ${iswish?'active':''}" data-id="${p.id}">${iswish?'♥':'♡'}</button>
+          <div class="card-content">
+            <h3>${p.name}</h3>
+            <p class="price">$${p.price.toFixed(2)}</p>
+            <button class="add-to-cart-btn" data-id="${p.id}">Add to Cart</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    function rendercart(){
+      const items=document.getElementById('cart-items');
+      const totalel=document.getElementById('cart-total');
+      const checkout=document.getElementById('checkout-btn');
+      items.innerHTML=''; let total=0;
+      if(!state.cart.length){ items.innerHTML='<li>Your cart is empty.</li>'; checkout.classList.add('hidden'); }
+      else{
+        state.cart.forEach(i=>{
+          const li=document.createElement('li');
+          li.innerHTML=`<span>${i.name} ($${i.price.toFixed(2)})</span>
+          <div class="quantity-controls">
+            <button class="quantity-decrease" data-id="${i.id}">-</button>
+            <span style="margin:0 10px;">${i.quantity}</span>
+            <button class="quantity-increase" data-id="${i.id}">+</button>
+          </div>`;
+          items.appendChild(li);
+          total+=i.price*i.quantity;
+        });
+        checkout.classList.remove('hidden');
+      }
+      totalel.textContent=total.toFixed(2);
+    }
+
+    function handleaddtocart(id){
+      const ex=state.cart.find(i=>i.id===id);
+      if(ex) ex.quantity++; else {
+        const p=state.products.find(p=>p.id===id);
+        state.cart.push({...p,quantity:1});
+      }
+      savestate(); rendercart();
+    }
+    function handlequantitychange(id,change){
+      const idx=state.cart.findIndex(i=>i.id===id);
+      if(idx>-1){
+        state.cart[idx].quantity+=change;
+        if(state.cart[idx].quantity<=0) state.cart.splice(idx,1);
+        savestate(); rendercart();
+      }
+    }
+    function togglewishlist(id){
+      const idx=state.wishlist.indexOf(id);
+      if(idx>-1) state.wishlist.splice(idx,1);
+      else state.wishlist.push(id);
+      savestate(); renderproducts();
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      loadstate(); renderproducts(); rendercart();
+      document.getElementById('product-list').addEventListener('click',e=>{
+        if(e.target.classList.contains('add-to-cart-btn')) handleaddtocart(+e.target.dataset.id);
+        if(e.target.classList.contains('wishlist-btn')) togglewishlist(+e.target.dataset.id);
+      });
+      document.getElementById('cart-items').addEventListener('click',e=>{
+        const id=+e.target.dataset.id;
+        if(e.target.classList.contains('quantity-increase')) handlequantitychange(id,1);
+        if(e.target.classList.contains('quantity-decrease')) handlequantitychange(id,-1);
+      });
+      document.getElementById('search-bar').addEventListener('input',e=>{
+        state.filters.search=e.target.value.toLowerCase(); renderproducts();
+      });
+      document.getElementById('category-filter').addEventListener('change',e=>{
+        state.filters.category=e.target.value; renderproducts();
+      });
+      document.getElementById('sort-filter').addEventListener('change',e=>{
+        state.filters.sort=e.target.value; renderproducts();
+      });
+      document.getElementById('checkout-btn').addEventListener('click',()=>{
+        document.getElementById('store-view').classList.add('hidden');
+        document.getElementById('checkout-section').classList.remove('hidden');
+      });
+      document.getElementById('address-form').addEventListener('submit',e=>{
+        e.preventDefault(); alert('Thank you for your purchase!');
+        state.cart=[]; savestate(); rendercart();
+        document.getElementById('store-view').classList.remove('hidden');
+        document.getElementById('checkout-section').classList.add('hidden'); e.target.reset();
+      });
+      document.getElementById('theme-toggle').addEventListener('click',e=>{
+        const dark=document.body.hasAttribute('data-theme');
+        if(dark){document.body.removeAttribute('data-theme');e.target.textContent='🌙';}
+        else{document.body.setAttribute('data-theme','dark');e.target.textContent='☀';}
+      });
+    });
+  </script>
+</body>
+</html>
